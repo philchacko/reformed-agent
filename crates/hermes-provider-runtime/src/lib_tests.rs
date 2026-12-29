@@ -1949,6 +1949,21 @@ mod tests {
             server.verify().await;
         }
 
+        // A gateway's low-cost check model carries its vendor's name.
+        let gateway = verify_api_key(&ApiKeyVerificationRequest {
+            provider: "trusted-router".to_string(),
+            api_key: secret.to_string(),
+            model: None,
+            base_url: None,
+            allow_custom_base_url: false,
+            timeout_seconds: None,
+            cloud_escalation: CloudEscalationPolicy::Never,
+        })
+        .await;
+        assert_eq!(gateway.status, ApiKeyVerificationStatus::BlockedByPolicy);
+        assert_eq!(gateway.provider, "trustedrouter");
+        assert_eq!(gateway.model, "openai/gpt-4o-mini");
+
         // Anthropic, openrouter (with loopback base_url under Allow), and other providers
         for provider_id in [
             "anthropic",
