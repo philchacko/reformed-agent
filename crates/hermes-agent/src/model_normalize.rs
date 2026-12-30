@@ -22,6 +22,7 @@ fn canonical_provider(provider: &str) -> String {
         "glm" | "z-ai" | "z_ai" | "zhipu" => "zai".to_string(),
         "claude" | "claude-code" => "anthropic".to_string(),
         "google" | "google-gemini" | "google-ai-studio" => "gemini".to_string(),
+        "trusted-router" | "trustedrouter.com" => "trustedrouter".to_string(),
         other => other.to_string(),
     }
 }
@@ -280,10 +281,13 @@ mod tests {
             normalize_model_for_provider("claude-sonnet-4.6", "openrouter"),
             "anthropic/claude-sonnet-4.6"
         );
-        assert_eq!(
-            normalize_model_for_provider("claude-sonnet-4.6", "trustedrouter"),
-            "anthropic/claude-sonnet-4.6"
-        );
+        for provider in ["trustedrouter", "trusted-router", "trustedrouter.com"] {
+            assert_eq!(
+                normalize_model_for_provider("claude-sonnet-4.6", provider),
+                "anthropic/claude-sonnet-4.6",
+                "{provider}"
+            );
+        }
         assert_eq!(
             normalize_model_for_provider("trustedrouter/auto", "trustedrouter"),
             "trustedrouter/auto"
